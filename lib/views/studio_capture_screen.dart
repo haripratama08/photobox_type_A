@@ -323,71 +323,74 @@ class StudioCaptureScreen extends StatelessWidget {
   Widget _buildCollagePreview(CaptureViewModel vm) {
     return RepaintBoundary(
       key: _previewKey,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final slots = frameConfig['slots'] as List<dynamic>;
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              Container(color: Colors.white),
-              ...List.generate(slots.length, (index) {
-                if (index >= vm.capturedPhotos.length)
-                  return const SizedBox.shrink();
-                final slot = slots[index] as Map<String, dynamic>;
-                return Positioned(
-                  top: constraints.maxHeight * (slot['t'] as double),
-                  left: constraints.maxWidth * (slot['l'] as double),
-                  width: constraints.maxWidth * (slot['w'] as double),
-                  height: constraints.maxHeight * (slot['h'] as double),
-                  child: Container(
-                    clipBehavior: Clip.hardEdge,
-                    decoration: const BoxDecoration(color: Color(0xFF121212)),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        InteractiveViewer(
-                          panEnabled: true,
-                          minScale: 0.5,
-                          maxScale: 4.0,
-                          child: Transform.flip(
-                            flipX: vm.isMirror,
-                            child: Image.network(vm.capturedPhotos[index],
-                                fit: BoxFit.cover),
-                          ),
-                        ),
-                        if (!vm.isFinalizing)
-                          Positioned(
-                            top: 5,
-                            right: 5,
-                            child: GestureDetector(
-                              onTap: () => vm.removePhoto(index),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.redAccent.withOpacity(0.9),
-                                  shape: BoxShape.circle,
-                                ),
-                                padding: const EdgeInsets.all(6),
-                                child: const Icon(Icons.close,
-                                    color: Colors.white, size: 16),
-                              ),
+      child: AspectRatio(
+        aspectRatio: 2 / 3,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final slots = frameConfig['slots'] as List<dynamic>;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                Container(color: Colors.white),
+                ...List.generate(slots.length, (index) {
+                  if (index >= vm.capturedPhotos.length)
+                    return const SizedBox.shrink();
+                  final slot = slots[index] as Map<String, dynamic>;
+                  return Positioned(
+                    top: constraints.maxHeight * (slot['t'] as double),
+                    left: constraints.maxWidth * (slot['l'] as double),
+                    width: constraints.maxWidth * (slot['w'] as double),
+                    height: constraints.maxHeight * (slot['h'] as double),
+                    child: Container(
+                      clipBehavior: Clip.hardEdge,
+                      decoration: const BoxDecoration(color: Color(0xFF121212)),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          InteractiveViewer(
+                            panEnabled: true,
+                            minScale: 0.5,
+                            maxScale: 4.0,
+                            child: Transform.flip(
+                              flipX: vm.isMirror,
+                              child: Image.network(vm.capturedPhotos[index],
+                                  fit: BoxFit.cover),
                             ),
                           ),
-                      ],
+                          if (!vm.isFinalizing)
+                            Positioned(
+                              top: 5,
+                              right: 5,
+                              child: GestureDetector(
+                                onTap: () => vm.removePhoto(index),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.redAccent.withOpacity(0.9),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  padding: const EdgeInsets.all(6),
+                                  child: const Icon(Icons.close,
+                                      color: Colors.white, size: 16),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
+                  );
+                }),
+                IgnorePointer(
+                  child: Image.network(
+                    frameConfig['asset_path'],
+                    fit: BoxFit.fill,
+                    errorBuilder: (c, e, s) => const Center(
+                        child: Icon(Icons.broken_image, color: Colors.white24)),
                   ),
-                );
-              }),
-              IgnorePointer(
-                child: Image.network(
-                  frameConfig['asset_path'],
-                  fit: BoxFit.fill,
-                  errorBuilder: (c, e, s) => const Center(
-                      child: Icon(Icons.broken_image, color: Colors.white24)),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -395,75 +398,101 @@ class StudioCaptureScreen extends StatelessWidget {
   Widget _buildPreviewOverlay(CaptureViewModel vm) {
     return Positioned.fill(
       child: Container(
-        color: Colors.black.withOpacity(0.85),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                height: 500,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                      color: Colors.white.withOpacity(0.2), width: 2),
-                  boxShadow: [
-                    BoxShadow(
-                        color: Colors.black.withOpacity(0.6),
-                        blurRadius: 30,
-                        offset: const Offset(0, 15))
-                  ],
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Transform.flip(
-                  flipX: vm.isMirror,
-                  child:
-                      Image.network(vm.tempPreviewPhoto!, fit: BoxFit.contain),
-                ),
-              ),
-              const SizedBox(height: 40),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(
-                          color: Colors.white.withOpacity(0.5), width: 2),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 30, vertical: 20),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15)),
-                    ),
-                    icon:
-                        const Icon(Icons.refresh_rounded, color: Colors.white),
-                    onPressed: vm.retakePhoto,
-                    label: const Text("ULANGI",
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold)),
-                  ),
-                  const SizedBox(width: 20),
-                  ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xff0000cd),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 40, vertical: 20),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15)),
-                      elevation: 10,
-                    ),
-                    icon: const Icon(Icons.check_circle_outline,
-                        color: Colors.white),
-                    onPressed: vm.acceptPhoto,
-                    label: const Text("SIMPAN FOTO",
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold)),
+        color: Colors.black.withOpacity(0.5), // Latar belakang meredup sedikit
+        child: Padding(
+          // Menggeser titik tengah ke kiri sebesar 350px agar menghindari Sidebar Kanan
+          padding: const EdgeInsets.only(right: 350.0),
+          child: Center(
+            child: Container(
+              width: 480, // Ukuran lebar pop-up
+              padding: const EdgeInsets.all(30),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1A1A1A), // Warna card gelap elegan
+                borderRadius: BorderRadius.circular(25),
+                border:
+                    Border.all(color: Colors.white.withOpacity(0.15), width: 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.6),
+                    blurRadius: 40,
+                    offset: const Offset(0, 15),
                   ),
                 ],
-              )
-            ],
+              ),
+              child: Column(
+                mainAxisSize:
+                    MainAxisSize.min, // Tinggi otomatis menyesuaikan isi
+                children: [
+                  const Text(
+                    "Hasil Jepretan",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Container(
+                    height: 320, // Preview foto dibuat lebih kecil
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(
+                          color: Colors.white.withOpacity(0.3), width: 2),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Transform.flip(
+                      flipX: vm.isMirror,
+                      child: Image.network(vm.tempPreviewPhoto!,
+                          fit: BoxFit.cover),
+                    ),
+                  ),
+                  const SizedBox(height: 35),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(
+                              color: Colors.white.withOpacity(0.6), width: 2),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 25, vertical: 15),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15)),
+                        ),
+                        icon: const Icon(Icons.refresh_rounded,
+                            color: Colors.white, size: 22),
+                        onPressed: vm.retakePhoto,
+                        label: const Text("ULANGI",
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold)),
+                      ),
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xff0000cd),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 25, vertical: 15),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15)),
+                          elevation: 10,
+                          shadowColor: const Color(0xff0000cd).withOpacity(0.5),
+                        ),
+                        icon: const Icon(Icons.check_circle_outline,
+                            color: Colors.white, size: 22),
+                        onPressed: vm.acceptPhoto,
+                        label: const Text("SIMPAN",
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold)),
+                      ),
+                    ],
+                  )
+                ],
+              ),
+            ),
           ),
         ),
       ),
