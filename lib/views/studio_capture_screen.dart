@@ -54,24 +54,15 @@ class StudioCaptureScreen extends StatelessWidget {
 
     await Future.delayed(const Duration(milliseconds: 300));
 
-    try {
-      RenderRepaintBoundary boundary = _previewKey.currentContext!
-          .findRenderObject() as RenderRepaintBoundary;
-      ui.Image image = await boundary.toImage(pixelRatio: 2.0);
-      var byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-      String base64Merged = base64Encode(byteData!.buffer.asUint8List());
-
-      context.read<SocketService>().emit('send-results', {
-        'userName': userName,
-        'userWA': userWA,
-        'userEmail': userEmail,
-        'mergedImageBase64': base64Merged,
-        'photos': vm.capturedPhotos,
-        'printCopies': vm.printCopies,
-      });
-    } catch (e) {
-      debugPrint("Gagal merender gambar: $e");
-    }
+    // Langsung kirim data ke Node.js tanpa render RepaintBoundary
+    context.read<SocketService>().emit('send-results', {
+      'userName': userName,
+      'userWA': userWA,
+      'userEmail': userEmail,
+      'photos': vm.capturedPhotos,
+      'printCopies': vm.printCopies,
+      'frameName': frameConfig['name'],
+    });
 
     Future.delayed(const Duration(seconds: 4), () {
       Navigator.of(context).pushAndRemoveUntil(
@@ -114,8 +105,8 @@ class StudioCaptureScreen extends StatelessWidget {
                   const SizedBox(width: 15),
                   _buildGlassPill(
                     icon: Icons.timer_outlined,
-                    text: "${vm.sessionDuration}s Sisa",
-                    color: Colors.redAccent,
+                    text: "${(vm.sessionDuration ~/ 60).toString().padLeft(2, '0')}:${(vm.sessionDuration % 60).toString().padLeft(2, '0')}",
+                    color: const Color(0xff0000cd),
                   ),
                 ],
               ),
@@ -508,7 +499,9 @@ class StudioCaptureScreen extends StatelessWidget {
           radius: 1.5,
         ),
       ),
-      child: Column(
+      child: Padding(
+        padding: const EdgeInsets.only(right: 360.0), // Mencegah tumpang tindih dengan pratinjau kolase
+        child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
@@ -600,6 +593,7 @@ class StudioCaptureScreen extends StatelessWidget {
             ),
           )
         ],
+      ),
       ),
     );
   }

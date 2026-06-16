@@ -68,7 +68,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       extendBodyBehindAppBar: true, // Agar background memenuhi layar
-      body: Container(
+      body: GestureDetector(
+        onTap: () {
+          if (activeController != null) {
+            setState(() => activeController = null);
+          }
+        },
+        behavior: HitTestBehavior.translucent,
+        child: Container(
         // Tambahkan subtle background gradient jika ingin tidak terlalu hitam pekat
         decoration: const BoxDecoration(
           gradient: RadialGradient(
@@ -224,6 +231,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               ),
           ],
         ),
+      ),
       ),
     );
   }

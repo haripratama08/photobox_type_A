@@ -1,4 +1,3 @@
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 import 'registration_screen.dart';
@@ -41,6 +40,7 @@ class WelcomeScreen extends StatelessWidget {
               ),
             ),
           ),
+          // ignore: deprecated_member_use
           Container(color: Colors.black.withOpacity(0.3)),
           Center(
             child: Column(
@@ -78,6 +78,7 @@ class WelcomeScreen extends StatelessWidget {
       ),
       bottomNavigationBar: Container(
         height: 80,
+        // ignore: deprecated_member_use
         color: const Color(0xFF1A1A1A).withOpacity(0.9),
         padding: const EdgeInsets.symmetric(horizontal: 30),
         child: Row(
